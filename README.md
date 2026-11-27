@@ -8,6 +8,8 @@ A keyboard-first [Herdr](https://herdr.dev) layout for git work with agents:
 
 ![ninja_layout](preview.png)
 
+![Staging lines in the Changes panel](demo.gif)
+
 See [RECIPE.md](RECIPE.md) for every feature and key.
 
 ## Install
@@ -42,6 +44,6 @@ tracks only the published package:
 - `layouts/ninja_layout.json`
 - `mods/<9 mods>`
 - `keys.json`
-- the docs
+- the docs, `preview.png` and `demo.gif`
 
 `AGENTS.local.md` holds the author's setup notes for agents.
