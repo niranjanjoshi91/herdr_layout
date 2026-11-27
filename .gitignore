@@ -1,0 +1,24 @@
+# Whitelist: only the published ninja_layout package is tracked.
+/*
+!/.gitignore
+!/README.md
+!/RECIPE.md
+!/AGENTS.local.md
+!/preview.png
+!/keys.json
+!/layouts/
+/layouts/*
+!/layouts/ninja_layout.json
+!/mods/
+/mods/*
+!/mods/commands/
+!/mods/git-changes/
+!/mods/git-status/
+!/mods/git-history/
+!/mods/nav-spaces/
+!/mods/nav-agents/
+!/mods/quick-open/
+!/mods/file-edit/
+!/mods/save-prompt/
+mods/*/gpui-kit.d.ts
+mods/*/jsconfig.json
