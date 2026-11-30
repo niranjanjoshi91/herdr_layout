@@ -40,6 +40,9 @@
   (staged = index vs parent, button Amend), older = read-only with
   "Edit (rebase)" (`rebase -i --autostash` with sequence.editor sed pick->edit),
   rebase banner with Continue/Abort. Refuses when merges follow the commit.
+  The branch label is read by `git-status` itself (`git branch --show-current`, every 2 s; short
+  hash + "(detached)" otherwise), not from Herdr's space.branch. History dims commits already in
+  `refs/remotes/origin/main` (const BASE in git-history).
 - When creating a mod folder, write mod.json FIRST: Herdr docks a folder it sees
   without one into the shown layout (happened twice; removed by hand).
 - git-changes line mode: Enter on an open file; ↑↓ cursor, Shift+↑↓ select,

@@ -1,5 +1,6 @@
 // Commit history popup opened by git-status over its branch label (frame "none"): a list
 // above, and a bottom strip whose tab sits exactly on the label (props tabX/tabW/tabH).
+// Commits already in origin/main are dimmed.
 // Picking sets shared "git.view" {root, sha, subject} for git-changes (HEAD: amend mode);
 // "Working tree" clears it. Picking shows and focuses the Changes panel (shared "git.focus").
 // ↑↓ move, Enter picks; Esc, the tab, a click outside or the keyboard leaving closes it.
@@ -7,7 +8,7 @@ import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, focused, exec, theme, props, shared, setShared, closeOverlay, run } from "herdr";
 
-const LIMIT = 300, SEP = "\u001f", END = "\u001e";
+const BASE = "refs/remotes/origin/main", LIMIT = 300, SEP = "\u001f", END = "\u001e";
 
 function location() {
   const f = focused(), space = spaces().find((s) => s.active);
@@ -33,6 +34,8 @@ export default class GitHistory extends View {
       if (top.code !== 0) { this.error = "Not a git repository"; cx.notify(); return; }
       this.root = top.stdout.trim();
       const log = await exec("git", ["log", `-n${LIMIT}`, `--format=%H${SEP}%h${SEP}%s${SEP}%an${SEP}%ar${END}`], { cwd: this.root, on });
+      const ahead = await exec("git", ["rev-list", `--max-count=${LIMIT}`, `${BASE}..HEAD`], { cwd: this.root, on });
+      this.ahead = ahead.code === 0 ? new Set(ahead.stdout.split("\n").filter(Boolean)) : null;
       this.commits = log.stdout.split(END).map((l) => l.trim()).filter(Boolean).map((l) => {
         const [sha, abbrev, subject, author, when] = l.split(SEP);
         return { sha, abbrev, subject, author, when };
@@ -72,12 +75,12 @@ export default class GitHistory extends View {
   }
 
   row(i, t) {
-    const c = this.commits[i - 1], on = this.cursor === i;
+    const c = this.commits[i - 1], on = this.cursor === i, base = c && this.ahead && !this.ahead.has(c.sha);
     return h_flex().id(`commit-${i}`).h(28).flex_none().px(10).gap(10).items_center().rounded(6).cursor_pointer()
       .when(on, (e) => e.bg(t.selected)).hover((s) => s.bg(t.hover))
       .on_mouse_down("left", (_e, cx) => { cx.stop_propagation(); this.choose(i); })
-      .child(div().w(58).flex_none().font_family("JetBrains Mono").text_size(11.5).text_color(c ? t.ansi3 : t.ansi2).child(c ? c.abbrev : "●"))
-      .child(div().flex_1().min_w(0).truncate().child(c ? c.subject : "Working tree"))
+      .child(div().w(58).flex_none().font_family("JetBrains Mono").text_size(11.5).text_color(base ? t.dim : c ? t.ansi3 : t.ansi2).child(c ? c.abbrev : "●"))
+      .child(div().flex_1().min_w(0).truncate().when(base, (e) => e.text_color(t.dim)).child(c ? c.subject : "Working tree"))
       .when(i === 1, (e) => e.child(div().flex_none().px(5).rounded(4).border_1().border_color(t.accent).text_size(10).text_color(t.accent).child("HEAD · amend")))
       .when(Boolean(c), (e) => e.child(div().w(120).flex_none().truncate().text_right().text_size(11).text_color(t.dim).child(`${c.author} · ${c.when}`)));
   }

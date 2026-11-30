@@ -55,7 +55,9 @@ so any theme works.
   scrolls the diff. The commit box holds up to 5 lines: ↓ past the last file
   enters it, and Ctrl+Enter commits the staged files only.
 - **History:** click the branch, or press Enter/↑ in the focused status bar.
-  A frameless popup opens, its tab drawn over the branch label. Picking HEAD
+  The label comes from `git` (every 2 s) and shows the short hash on a
+  detached HEAD. A frameless popup opens, its tab drawn over the branch label.
+  Commits already in `origin/main` are dimmed, so the ones on top stand out. Picking HEAD
   puts Changes in amend mode. Picking an older commit makes Changes
   read-only, with "Edit (rebase)". During a rebase a banner shows Continue
   and Abort.
